@@ -1,0 +1,43 @@
+.answer-window .main-container {
+  display: flex;
+  flex-direction: column;
+}
+
+.answer-window .window-header {
+  position: relative;
+  flex: 0 0 32px;
+}
+
+.answer-window .has-header #response-content,
+.answer-window .has-header #loading {
+  margin-top: 0;
+  min-height: 0;
+  flex: 1;
+  height: auto;
+}
+
+.answer-window .has-header .split-layout,
+.answer-window .has-header .full-content { height: 100%; }
+
+/* Give the expanded explanation more room while keeping the function visible. */
+.answer-window .split-layout:has(.review-technical-details[open]) {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+/* These content roots have intrinsic heights independent of their scrolling
+   viewport. Collapsed details contribute only their visible summary. */
+.answer-window #text-content,
+.answer-window #code-content,
+.answer-window #full-markdown { display: flow-root; }
+
+.answer-window .markdown-content > :first-child { margin-top: 0; }
+.answer-window .markdown-content > :last-child { margin-bottom: 0; }
+.answer-window #code-content > .code-block:last-child { margin-bottom: 0; }
+
+.answer-window .project-source-panel {
+  right: 8px;
+  max-height: min(420px, calc(100vh - 56px));
+  box-sizing: border-box;
+}
+.answer-window .project-source-host { position: static; }
+.answer-window .project-source-excerpt { max-height: 260px; }

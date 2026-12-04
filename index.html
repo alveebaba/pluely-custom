@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>Core Temp Helper</title>
+    <link href="./dist/output.css" rel="stylesheet" />
+    <link href="./src/styles/common.css" rel="stylesheet" />
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: fit-content;
+        background: transparent;
+        -webkit-app-region: no-drag;
+      }
+
+  .command-tab {
+        min-height: 34px;
+        height: auto;
+        box-sizing: border-box;
+        background: linear-gradient(
+          135deg,
+          rgba(0, 0, 0, 0.4) 0%,
+          rgba(20, 20, 20, 0.5) 100%
+        );
+        backdrop-filter: blur(20px);
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        column-gap: 10px;
+        row-gap: 4px;
+        padding: 0 12px;
+        color: rgba(255, 255, 255, 0.9);
+        font-size: 11px;
+        font-weight: 600;
+        -webkit-app-region: drag;
+        flex-wrap: wrap;
+        overflow: visible;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        width: max-content;
+        min-width: 60px;
+      }
+
+      .command-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 10px;
+        border-radius: 6px;
+        color: rgba(255, 255, 255, 0.9);
+        font-size: 12px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        -webkit-app-region: no-drag;
+        flex: 0 0 auto;
+        white-space: nowrap;
+      }
+
+      .command-item:hover {
+        background: rgba(255, 255, 255, 0.1);
+      }
+
+      .command-item i {
+        font-size: 14px;
+        transition: all 0.3s ease;
+      }
+
+      .command-item span {
+        color: rgba(255, 255, 255, 0.6);
+        font-size: 11px;
+      }
+
+      .command-item.recording i {
+        color: #ff4757;
+        text-shadow: 0 0 10px rgba(255, 71, 87, 0.5);
+        animation: pulse 2s infinite;
+      }
+
+      .command-item.active {
+        color: #4caf50;
+        text-shadow: 0 1px 2px rgba(76, 175, 80, 0.3);
+      }
+
+      .command-item.active:hover {
+        background: rgba(76, 175, 80, 0.15);
+        color: #4caf50;
+      }
+
+      /* Small round info button */
+      #infoButton {
+        width: 26px;
+        height: 26px;
+        border-radius: 9999px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+      }
+      #infoButton i { font-size: 14px; }
+      #infoButton:hover {
+        background: rgba(96, 165, 250, 0.18);
+        color: #93c5fd;
+        box-shadow: 0 0 0 1px rgba(96, 165, 250, 0.25) inset;
+      }
+
+      .command-separator {
+        width: 1px;
+        height: 16px;
+        background: linear-gradient(
+          to bottom,
+          transparent,
+          rgba(255, 255, 255, 0.25),
+          transparent
+        );
+        flex-shrink: 0;
+      }
+
+      .status-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        transition: all 0.3s ease;
+        position: relative;
+  flex-shrink: 0;
+      }
+
+      .status-dot.interactive {
+        background-color: #10b981; /* Green for active/interactive */
+        box-shadow: 0 0 10px rgba(16, 185, 129, 0.6);
+        animation: pulse-green 2s infinite;
+      }
+
+      .status-dot.non-interactive {
+        background: #f44336;
+        box-shadow: 0 0 10px rgba(244, 67, 54, 0.692);
+      }
+
+      .hidden-indicator {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background: rgba(0, 0, 0, 0.8);
+        color: rgba(255, 255, 255, 0.9);
+        padding: 8px 16px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 500;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        z-index: 1000;
+      }
+
+      .hidden-indicator.show {
+        opacity: 1;
+      }
+
+      #skillIndicator {
+        color: #ffffff;
+        transition: all 0.3s ease;
+      }
+
+      #skillIndicator:hover {
+        color: #ffffff;
+      }
+
+      #skillIndicator.non-interactive {
+        color: #ffffff;
+        opacity: 0.7;
+      }
+
+      #skillIndicator.non-interactive:hover {
+        background: rgba(76, 175, 80, 0.05);
+        border-color: rgba(76, 175, 80, 0.15);
+        color: #ffffff;
+      }
+
+      #settingsIndicator {
+        color: #ffffff;
+        transition: all 0.3s ease;
+      }
+
+      #settingsIndicator:hover {
+        color: #ffa726;
+        background: rgba(255, 167, 38, 0.15);
+        text-shadow: 0 1px 2px rgba(255, 167, 38, 0.3);
+      }
+
+      #settingsIndicator.active {
+        color: #ffa726;
+        text-shadow: 0 1px 2px rgba(255, 167, 38, 0.3);
+      }
+
+      #languageSelector {
+        position: relative;
+      }
+
+      .language-button {
+        background: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.05) 100%);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 4px;
+        color: rgba(255, 255, 255, 0.95);
+        font-size: 11px;
+        font-weight: 600;
+        outline: none;
+        padding: 4px 8px;
+        min-width: 65px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        -webkit-app-region: no-drag;
+        display: inline-flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .language-button:hover,
+      .language-button[aria-expanded="true"] {
+        background: linear-gradient(135deg, rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0.08) 100%);
+        border-color: rgba(255, 255, 255, 0.3);
+        color: rgba(255, 255, 255, 1);
+      }
+
+      .language-menu {
+        position: absolute;
+        top: 32px;
+        left: 0;
+        width: 136px;
+        padding: 5px;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        border-radius: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        background: rgba(16, 16, 18, 0.98);
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transform: translateY(-4px);
+        transition: opacity 100ms ease, transform 100ms ease, visibility 100ms ease;
+        z-index: 1200;
+        -webkit-app-region: no-drag;
+      }
+
+      .language-menu.is-open {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        transform: translateY(0);
+      }
+
+      .language-option {
+        width: 100%;
+        border: 0;
+        border-radius: 5px;
+        padding: 7px 9px;
+        background: transparent;
+        color: rgba(255, 255, 255, 0.9);
+        text-align: left;
+        font: inherit;
+        font-size: 11px;
+        cursor: pointer;
+      }
+
+      .language-option:hover,
+      .language-option[aria-selected="true"] {
+        background: rgba(76, 175, 80, 0.32);
+        color: #ffffff;
+      }
+
+      @keyframes pulse {
+        0% {
+          opacity: 1;
+          transform: scale(1);
+        }
+        50% {
+          opacity: 0.7;
+          transform: scale(1.1);
+        }
+        100% {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+
+      /* Info popover styles */
+      .shortcuts-popover {
+        --shortcut-menu-opacity: 0.88;
+        position: absolute;
+        top: 36px; /* below command bar */
+        right: 8px;
+        background: linear-gradient(
+          135deg,
+          rgba(30, 30, 36, var(--shortcut-menu-opacity)) 0%,
+          rgba(7, 7, 10, var(--shortcut-menu-opacity)) 100%
+        );
+        backdrop-filter: blur(22px) saturate(135%);
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        border-radius: 10px;
+        color: #ffffff;
+        box-shadow: 0 16px 38px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        padding: 12px;
+        box-sizing: border-box;
+        width: 460px;
+        max-width: calc(100vw - 16px);
+        z-index: 1000;
+        -webkit-app-region: no-drag;
+        /* Hidden by default: do not intercept clicks */
+        pointer-events: none;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 120ms ease, visibility 120ms ease;
+        overscroll-behavior: contain;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(255, 255, 255, 0.42) transparent;
+      }
+
+      .shortcuts-popover::-webkit-scrollbar { width: 6px; }
+      .shortcuts-popover::-webkit-scrollbar-track { background: transparent; }
+      .shortcuts-popover::-webkit-scrollbar-thumb {
+        background: rgba(255, 255, 255, 0.38);
+        border-radius: 999px;
+      }
+
+      /* Open state: visible and interactive */
+      .shortcuts-popover.is-open {
+        pointer-events: auto;
+        opacity: 1;
+        visibility: visible;
+      }
+
+      .shortcuts-title {
+        font-size: 14px;
+        font-weight: 800;
+        letter-spacing: 0.2px;
+        margin: 2px 0 8px 0;
+        color: #ffffff;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .shortcuts-help {
+        margin: 0 0 8px;
+        color: rgba(255, 255, 255, 0.96);
+        font-size: 11.5px;
+        font-weight: 600;
+        line-height: 1.4;
+      }
+
+      .shortcuts-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12.5px;
+      }
+
+      .shortcuts-table th,
+      .shortcuts-table td {
+        padding: 6px 10px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+        vertical-align: middle;
+      }
+
+      .shortcuts-table th {
+        text-align: left;
+        font-weight: 800;
+        color: #ffffff;
+      }
+
+      .shortcut-action {
+        color: rgba(255, 255, 255, 0.96);
+        font-weight: 700;
+        line-height: 1.25;
+      }
+
+      .shortcut-binding-button {
+        width: 100%;
+        min-height: 30px;
+        padding: 5px 8px;
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        border-radius: 6px;
+        background: rgba(255, 255, 255, 0.13);
+        color: #ffffff;
+        font: inherit;
+        font-size: 11px;
+        font-weight: 750;
+        text-align: center;
+        cursor: pointer;
+        -webkit-app-region: no-drag;
+      }
+
+      .shortcut-binding-button:hover,
+      .shortcut-binding-button:focus-visible {
+        border-color: rgba(96, 165, 250, 0.82);
+        background: rgba(96, 165, 250, 0.16);
+        outline: none;
+      }
+
+      .shortcut-shutdown-button {
+        width: auto;
+        min-height: 24px;
+        margin-top: 5px;
+        display: block;
+        padding: 3px 8px;
+      }
+      .shortcut-mouse-editor { display: grid; gap: 8px; padding: 8px 0; }
+      .shortcut-modifiers { display: flex; gap: 6px; }
+      .shortcut-key-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(46px, 1fr)); gap: 4px; max-height: 168px; overflow-y: auto; }
+      .shortcut-mouse-editor button { border: 1px solid var(--overlay-border); border-radius: 5px; background: var(--overlay-control); color: var(--overlay-text); min-height: 28px; padding: 4px 7px; cursor: pointer; }
+      .shortcut-mouse-editor button[aria-pressed="true"] { border-color: #60a5fa; background: rgba(96,165,250,.24); }
+
+      .shortcut-binding-button.is-capturing {
+        border-color: #60a5fa;
+        background: rgba(37, 99, 235, 0.28);
+        animation: shortcut-capture-pulse 1s ease-in-out infinite alternate;
+      }
+
+      .shortcut-binding-button.is-unavailable {
+        border-color: rgba(245, 158, 11, 0.9);
+        background: rgba(245, 158, 11, 0.14);
+        color: #fde68a;
+      }
+
+      .shortcut-binding-button[disabled] {
+        cursor: default;
+        color: rgba(255, 255, 255, 0.82);
+        background: rgba(255, 255, 255, 0.04);
+      }
+
+      @keyframes shortcut-capture-pulse {
+        from { box-shadow: 0 0 0 rgba(96, 165, 250, 0); }
+        to { box-shadow: 0 0 0 2px rgba(96, 165, 250, 0.24); }
+      }
+
+      .shortcut-editor-status {
+        min-height: 16px;
+        margin-top: 8px;
+        color: rgba(255, 255, 255, 0.88);
+        font-size: 11px;
+        font-weight: 650;
+      }
+
+      .shortcut-editor-status.is-error { color: #fca5a5; }
+      .shortcut-editor-status.is-success { color: #86efac; }
+
+      .shortcut-reset-button {
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        border-radius: 6px;
+        padding: 5px 8px;
+        background: rgba(255, 255, 255, 0.11);
+        color: #ffffff;
+        font: inherit;
+        font-size: 11px;
+        font-weight: 750;
+        cursor: pointer;
+        -webkit-app-region: no-drag;
+      }
+
+      .shortcut-reset-button:hover,
+      .shortcut-reset-button:focus-visible {
+        background: rgba(255, 255, 255, 0.12);
+        outline: none;
+      }
+
+      .shortcut-transparency-control {
+        margin: 10px 0 8px;
+        padding: 9px 10px;
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.07);
+      }
+
+      .shortcut-transparency-labels {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 7px;
+        color: rgba(255, 255, 255, 0.96);
+        font-size: 11.5px;
+        font-weight: 750;
+      }
+
+      .shortcut-transparency-value {
+        min-width: 38px;
+        color: #bfdbfe;
+        text-align: right;
+      }
+
+      .shortcut-transparency-slider {
+        width: 100%;
+        height: 18px;
+        margin: 0;
+        accent-color: #60a5fa;
+        cursor: pointer;
+        -webkit-app-region: no-drag;
+      }
+
+      .shortcut-transparency-slider:focus-visible {
+        outline: 2px solid #93c5fd;
+        outline-offset: 2px;
+        border-radius: 999px;
+      }
+
+      .shortcut-transparency-status {
+        min-height: 14px;
+        margin-top: 4px;
+        color: #86efac;
+        font-size: 10.5px;
+        font-weight: 650;
+      }
+
+      .shortcut-transparency-status.is-error { color: #fca5a5; }
+
+      .kbd {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        border-radius: 6px;
+        padding: 3px 8px;
+        font-weight: 600;
+        color: #fff;
+        box-shadow: inset 0 -1px 0 rgba(0,0,0,0.25);
+        white-space: nowrap;
+      }
+
+      .shortcuts-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        font-size: 11px;
+        padding-top: 10px;
+        margin-top: 8px;
+        color: rgba(255, 255, 255, 0.94);
+        font-weight: 600;
+        flex-wrap: wrap;
+      }
+
+      .shortcuts-footer a {
+        color: #60a5fa; /* tailwind blue-400 */
+        text-decoration: none;
+      }
+
+      .shortcuts-footer a:hover {
+        text-decoration: underline;
+      }
+    </style>
+    <link href="./src/styles/overlay-theme.css" rel="stylesheet" />
+    <link href="./src/styles/project-context.css" rel="stylesheet" />
+
+  </head>
+  <body class="main-toolbar">
+    <div class="command-tab">
+      <div class="toolbar-wing toolbar-left">
+      <button class="command-item" id="captureButton" type="button" aria-label="Capture screen and answer">
+        <i class="fas fa-camera"></i>
+        <span id="captureShortcutLabel">Ctrl+Shift+S</span>
+      </button>
+      <div class="command-item" id="languageSelector">
+        <button id="codingLanguageButton" class="language-button" type="button" aria-haspopup="listbox" aria-expanded="false">
+          <span id="codingLanguageLabel">C++</span>
+          <i class="fas fa-caret-down" aria-hidden="true"></i>
+        </button>
+        <div id="codingLanguageMenu" class="language-menu" role="listbox" aria-label="Coding language">
+          <button class="language-option" type="button" role="option" data-value="cpp" aria-selected="true">C++</button>
+          <button class="language-option" type="button" role="option" data-value="c" aria-selected="false">C</button>
+          <button class="language-option" type="button" role="option" data-value="python" aria-selected="false">Python</button>
+          <button class="language-option" type="button" role="option" data-value="java" aria-selected="false">Java</button>
+          <button class="language-option" type="button" role="option" data-value="javascript" aria-selected="false">JavaScript</button>
+        </div>
+      </div>
+      </div>
+      <button class="command-item toolbar-mic" id="micButton" type="button" aria-label="Start listening" aria-pressed="false">
+        <i class="fas fa-microphone"></i>
+      </button>
+      <div class="toolbar-wing toolbar-right">
+      <button class="command-item chat-toggle" id="chatToggleButton" type="button" aria-label="Show live chat" aria-pressed="false">
+        <i class="far fa-comment-dots"></i><span id="chatToggleLabel">Chat</span>
+      </button>
+      <div class="command-item" id="infoButton" aria-label="Settings and key bindings" role="button" tabindex="0">
+        <i class="fas fa-gear"></i>
+      </div>
+      <div class="status-dot non-interactive" id="statusDot"></div>
+      </div>
+    </div>
+
+  <!-- Protected in-window key-binding editor (hidden by default via CSS) -->
+  <div id="shortcutsPopover" class="shortcuts-popover">
+      <div class="shortcuts-title">
+        <i class="fas fa-gear"></i> Settings
+      </div>
+      <section class="model-settings" aria-labelledby="modelSettingsHeading">
+        <div class="model-settings-heading">
+          <h2 id="modelSettingsHeading">Answer model</h2>
+          <span id="modelProviderLabel" class="model-provider">Codex</span>
+        </div>
+        <p class="model-description">Answer provider</p>
+        <div id="answerProviderOptions" class="model-runtime-options" role="group" aria-label="Answer provider">
+          <button type="button" class="model-option" data-provider="codex" aria-pressed="true">Codex</button>
+          <button type="button" class="model-option" data-provider="opencode" aria-pressed="false">OpenCode Go</button>
+        </div>
+        <div id="openCodeCredentials" class="model-runtime-settings" hidden>
+          <label class="custom-model-label" for="openCodeKeyInput">OpenCode Go API key</label>
+          <div class="custom-model-row">
+            <input id="openCodeKeyInput" type="password" maxlength="4096" placeholder="Paste a new API key" autocomplete="off" spellcheck="false" readonly tabindex="-1">
+            <button id="pasteOpenCodeKeyButton" class="model-secondary-button" type="button">Paste</button>
+            <button id="saveOpenCodeKeyButton" class="model-secondary-button" type="button">Save key</button>
+          </div>
+          <p id="openCodeKeyStatus" class="model-description">The key stays in this app's local .env file and is never returned to the window.</p>
+          <p class="model-description">OpenCode Go is intended for coding-agent requests. Use it here for coding and technical questions.</p>
+        </div>
+        <button id="modelPickerButton" class="model-picker-button" type="button" aria-expanded="false" aria-controls="modelPickerOptions">
+          <span id="selectedModelLabel">Use Codex default</span><span aria-hidden="true">▾</span>
+        </button>
+        <p id="modelSettingsDescription" class="model-description">Applies to typed, spoken, and screenshot answers.</p>
+        <p id="modelImageWarning" class="model-image-warning" role="status" aria-live="polite" hidden></p>
+        <div id="modelPickerOptions" hidden>
+          <label class="model-description"><input id="showAdditionalModels" type="checkbox"> Show additional account models</label>
+          <div id="modelOptionsList" class="model-options-list" role="group" aria-label="Available answer models"></div>
+          <button id="refreshModelsButton" class="model-secondary-button" type="button">Refresh models</button>
+          <label class="custom-model-label" for="customModelInput">Other model ID</label>
+          <div class="custom-model-row">
+            <input id="customModelInput" type="text" maxlength="128" placeholder="Paste a model ID" autocomplete="off" spellcheck="false" readonly tabindex="-1">
+            <button id="pasteCustomModelButton" class="model-secondary-button" type="button">Paste</button>
+            <button id="saveCustomModelButton" class="model-secondary-button" type="button">Use model</button>
+          </div>
+          <p id="customModelHint" class="model-description">Other IDs must be supported by your selected provider.</p>
+        </div>
+        <details id="modelRuntimeSettings" class="model-runtime-settings">
+          <summary>Speed &amp; reasoning</summary>
+          <p class="model-description">Processing speed</p>
+          <div id="modelSpeedOptions" class="model-runtime-options" role="group" aria-label="Processing speed"></div>
+          <p id="modelSpeedHint" class="model-description"></p>
+          <p class="model-description">Reasoning depth</p>
+          <div id="modelEffortOptions" class="model-runtime-options" role="group" aria-label="Reasoning depth"></div>
+          <p id="modelEffortHint" class="model-description"></p>
+          <p class="model-description">Changes apply to the next answer. Actual wait also depends on the question, context size, network, and service load.</p>
+          <p class="model-description">Solve screen problem uses this main model with at least High reasoning, preserving any higher selected level.</p>
+        </details>
+        <div id="modelSettingsStatus" class="model-settings-status" role="status" aria-live="polite"></div>
+        <details id="followUpSettings" class="model-runtime-settings">
+          <summary>Follow-up model &amp; reasoning</summary>
+          <label class="model-description"><input id="followUpEnabled" type="checkbox"> Use separate follow-up settings</label>
+          <p class="model-description">Short follow-ups use this profile and the same relevant session context. New problems, full reviews, and screenshots use the main settings above.</p>
+          <div id="followUpModels" class="model-options-list" role="group" aria-label="Follow-up model"></div>
+          <p class="model-description">Follow-up reasoning</p>
+          <div id="followUpEfforts" class="model-runtime-options" role="group" aria-label="Follow-up reasoning"></div>
+          <p id="followUpHint" class="model-description"></p>
+          <div id="followUpSpeeds" class="model-runtime-options" role="group" aria-label="Follow-up speed"></div>
+          <p class="model-description">Fast uses more credits. A smaller model or lower reasoning may be quicker, but can miss details. Context helps continuity; it cannot guarantee correctness.</p>
+          <div id="followUpSaveStatus" class="model-settings-status" role="status"></div>
+        </details>
+      </section>
+      <div class="shortcut-transparency-control">
+        <h2 class="settings-section-title">Your resume</h2>
+        <div id="resumeDropZone" class="resume-drop-zone" role="group" aria-label="Drop your resume here">
+          <strong id="resumeFileName">Drop your resume here</strong>
+          <span>PDF, DOCX, TXT, or Markdown · up to 10 MB</span>
+        </div>
+        <label for="resumePath" class="custom-model-label">Resume file</label>
+        <div class="custom-model-row">
+          <input id="resumePath" class="resume-path" readonly tabindex="-1" placeholder="No file selected" aria-label="Selected resume file path">
+          <button id="pasteResumePath" class="model-secondary-button" type="button">Paste path</button>
+          <button id="selectResumePath" class="model-secondary-button" type="button">Select path</button>
+        </div>
+        <div class="resume-actions">
+          <button id="refreshResume" class="model-secondary-button" type="button" disabled>Refresh</button>
+          <button id="previewResume" class="model-secondary-button" type="button" disabled>Review text</button>
+          <button id="removeResume" class="model-secondary-button" type="button" disabled>Remove</button>
+        </div>
+        <p class="model-description">Used for every new answer, including coding, screenshots, and questions about your projects. Resume text is sent with your question to the selected model.</p>
+        <p id="resumeStatus" class="resume-status" role="status" aria-live="polite">No resume file linked.</p>
+        <pre id="resumePreview" class="resume-preview" hidden></pre>
+      </div>
+      <section id="projectSettings" class="shortcut-transparency-control" aria-label="Local folder memory and project context settings"></section>
+      <div class="shortcut-transparency-control">
+        <div class="shortcut-transparency-labels">
+          <label for="shortcutMenuTransparency">Interface transparency</label>
+          <output id="shortcutMenuTransparencyValue" class="shortcut-transparency-value" for="shortcutMenuTransparency">12%</output>
+        </div>
+        <input id="shortcutMenuTransparency" class="shortcut-transparency-slider" type="range" min="5" max="35" step="1" value="12" aria-label="Interface transparency percentage" aria-valuetext="12% transparent">
+        <div id="shortcutMenuTransparencyStatus" class="shortcut-transparency-status" aria-live="polite"></div>
+      </div>
+      <h2 class="settings-section-title">Key bindings</h2>
+      <p class="shortcuts-help">Click a shortcut, choose modifiers and a key with the mouse, then Save.</p>
+      <table class="shortcuts-table">
+        <thead>
+          <tr>
+            <th>Action</th>
+            <th style="width: 46%">Shortcut</th>
+          </tr>
+        </thead>
+        <tbody id="shortcutBindingsBody"></tbody>
+      </table>
+      <div id="shortcutEditorStatus" class="shortcut-editor-status" aria-live="polite"></div>
+      <div class="shortcuts-footer">
+        <span class="toolbar-position-hint">Drag the menu bar to move it. Its position saves automatically.</span>
+        <span>Emergency hide stays fixed for safety.</span>
+        <button id="resetKeyBindingsButton" class="shortcut-reset-button" type="button">Reset defaults</button>
+      </div>
+    </div>
+
+    <script src="./src/ui/main-window.js"></script>
+    <script src="./src/core/model-image-capability.js"></script>
+    <script src="./src/core/model-runtime-options.js"></script>
+    <script src="./src/ui/model-settings.js"></script>
+    <script src="./src/ui/follow-up-settings.js"></script>
+    <script src="./src/ui/resume-settings.js"></script>
+    <script src="./src/renderer/chat-draft-editor.js"></script>
+    <script src="./src/ui/project-typing.js"></script>
+    <script src="./src/ui/project-settings.js"></script>
+  </body>
+</html>

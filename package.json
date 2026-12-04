@@ -1,0 +1,35 @@
+{
+  "name": "core-temp-helper",
+  "version": "1.0.17",
+  "description": "Local interview-practice copilot for explicitly permitted assistance",
+  "main": "main.js",
+  "author": {
+    "name": "TechyCSR",
+    "email": "info@techycsr.dev",
+    "url": "https://techycsr.dev"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/TechyCSR/OpenCluely"
+  },
+  "license": "ISC",
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@fortawesome/fontawesome-free": "^7.2.0",
+    "@google/genai": "^2.9.0",
+    "archiver": "5.3.2",
+    "dotenv": "^16.3.1",
+    "ignore": "7.0.8",
+    "mammoth": "1.12.2",
+    "markdown": "^0.5.0",
+    "marked": "^15.0.12",
+    "microsoft-cognitiveservices-speech-sdk": "^1.40.0",
+    "node-record-lpcm16": "^1.0.1",
+    "pdfjs-dist": "6.3.289",
+    "prismjs": "^1.30.0",
+    "winston": "^3.17.0",
+    "winston-daily-rotate-file": "^4.7.1"
+  }
+}

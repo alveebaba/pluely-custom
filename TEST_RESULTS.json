@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-03",
+  "scope": "source-export fixture and mocked unit tests",
+  "runtime": "Node.js v24.14.1 on Windows x64",
+  "command": "node --test --test-isolation=none \"test/*.test.js\"",
+  "workingDirectory": "source snapshot root",
+  "tests": 101,
+  "passed": 101,
+  "failed": 0,
+  "cancelled": 0,
+  "skipped": 0,
+  "exitCode": 0,
+  "applicationDependenciesInstalledForRun": false,
+  "network": "synthetic loopback fixtures only; restricted-sandbox attempt was stopped and rerun with loopback permission",
+  "notVerified": [
+    "live provider credentials or inference",
+    "full portable runtime startup from this source snapshot",
+    "native addon rebuild or compatibility with a different Electron runtime"
+  ]
+}

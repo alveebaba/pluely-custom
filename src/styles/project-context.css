@@ -1,0 +1,40 @@
+.main-toolbar .project-actions { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0; }
+.main-toolbar .project-card { border:1px solid var(--overlay-border-soft); border-radius:7px; padding:10px; margin:10px 0; overflow-wrap:anywhere; }
+.main-toolbar .project-field { margin:8px 0; }
+.main-toolbar .project-field label { display:block; font-size:11px; margin-bottom:4px; }
+.main-toolbar .project-field input,.main-toolbar .project-field textarea { min-width:0; flex:1; padding:7px; color:var(--overlay-text); background:var(--overlay-inset); border:1px solid var(--overlay-border); border-radius:5px; font:11px var(--overlay-font); -webkit-app-region:no-drag; }
+.main-toolbar .project-field textarea { min-height:48px; resize:none; }
+.main-toolbar #projectForm[hidden] { display:none; }
+.main-toolbar #projectForm { padding:8px; border:1px solid var(--overlay-border-soft); border-radius:6px; }
+.main-toolbar #projectForm details label { display:block; font-size:11px; margin:8px 0; }
+.main-toolbar #projectForm input[type=range] { display:block; width:100%; -webkit-app-region:no-drag; }
+.project-file-list { max-height:200px; overflow:auto; }
+.project-file-row { display:flex; align-items:center; gap:5px; margin:3px 0; }
+.project-file-row button { overflow-wrap:anywhere; text-align:left; min-width:0; }
+.project-file-row input,.project-card input[type=checkbox] { accent-color:#60a5fa; -webkit-app-region:no-drag; }
+.project-preview { max-height:180px; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere; font:11px/1.4 var(--overlay-font); background:var(--overlay-inset); }
+.project-notice { color:#fbbf24; font-size:11px; line-height:1.4; }
+.project-source-host { position:relative; display:flex; gap:8px; align-items:center; font:11px var(--overlay-font); color:var(--overlay-text-muted); min-width:0; }
+.project-context-label { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:260px; }
+.source-toggle,.project-source-item { background:var(--overlay-control); color:var(--overlay-text); border:1px solid var(--overlay-border); border-radius:5px; font:inherit; padding:4px 8px; -webkit-app-region:no-drag; }
+.project-source-panel { position:absolute; right:0; top:100%; z-index:30; width:min(460px,85vw); padding:10px; max-height:65vh; overflow:auto; background:var(--overlay-surface); border:1px solid var(--overlay-border); border-radius:7px; box-shadow:var(--overlay-shadow); white-space:normal; }
+.project-source-panel[hidden],.project-source-excerpt[hidden] { display:none; }
+.project-source-item { display:block; width:100%; text-align:left; margin-bottom:5px; overflow-wrap:anywhere; }
+.project-source-excerpt { font:11px/1.5 Consolas,monospace; overflow-wrap:anywhere; white-space:pre-wrap; max-height:45vh; overflow:auto; color:var(--overlay-text); }
+.answer-window .window-header { z-index:20; overflow:visible; }
+.chat-window .project-source-host { margin:8px 0; flex-wrap:wrap; }
+.chat-window .project-source-panel { position:relative; width:100%; box-sizing:border-box; }
+.chat-context-banner:empty { display:none; }
+.chat-window .chat-context-banner { padding:4px 16px; margin:0; }
+.project-field input, .project-field textarea { cursor: text; }
+.project-field .is-typing { outline: 2px solid var(--accent-color, #67dfe8); outline-offset: 1px; }
+.main-toolbar .project-section-label { margin:14px 0 6px; font-size:12px; }
+.main-toolbar .memory-folder-browser { margin:10px 0; padding:10px; border:1px solid var(--overlay-border); border-radius:7px; background:var(--overlay-inset); }
+.main-toolbar .memory-folder-browser[hidden] { display:none; }
+.main-toolbar .memory-folder-browser h4 { margin:0 0 6px; font-size:12px; }
+.main-toolbar .memory-folder-directories { display:flex; flex-direction:column; gap:4px; max-height:180px; overflow:auto; padding:6px 0; font:11px/1.4 var(--overlay-font); color:var(--overlay-text-muted); }
+.main-toolbar .memory-folder-entry { display:block; width:100%; min-width:0; text-align:left; white-space:normal; overflow-wrap:anywhere; }
+.main-toolbar #memoryFolderRoots { max-height:100px; overflow:auto; }
+.main-toolbar #memoryFolderRoots button { white-space:normal; overflow-wrap:anywhere; }
+.main-toolbar .memory-folder-browser .custom-model-row { flex-wrap:wrap; }
+.main-toolbar .memory-folder-browser .custom-model-row input { flex-basis:180px; }

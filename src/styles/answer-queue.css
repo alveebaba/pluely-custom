@@ -1,0 +1,11 @@
+.answer-queue-bar { flex: 0 0 auto; min-width: 0; padding: 7px 9px; color: var(--overlay-text, #eee); background: var(--overlay-panel-strong, #242632); font-size: 11px; -webkit-app-region: no-drag; }
+.answer-queue-bar[hidden] { display: none; }
+.answer-queue-question, .answer-queue-status { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.4; overflow-wrap: anywhere; }
+.answer-queue-question { font-weight: 650; }
+.answer-queue-status { margin-top: 3px; color: var(--overlay-text-muted, #cbd5e1); }
+.answer-queue-actions { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+.answer-queue-actions button { padding: 4px 7px; border-radius: 5px; border: 1px solid var(--overlay-border, #666); background: var(--overlay-panel, #242632); color: inherit; cursor: pointer; font-size: 11px; -webkit-app-region: no-drag; }
+.answer-queue-actions button:disabled { opacity: .4; cursor: default; }
+.answer-queue-actions button:not(:disabled):hover { border-color: var(--overlay-accent, #60a5fa); }
+.answer-window .window-header { height: auto; min-height: 32px; flex: 0 0 auto; flex-wrap: wrap; padding-top: 5px; }
+.answer-window .window-header > .answer-queue-bar { flex-basis: 100%; margin: 5px -10px 0; }
